@@ -1,0 +1,139 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Domain Documentation Generator CLI
+ *
+ * Usage:
+ *   ./vendor/bin/generate-docs [options]
+ *
+ * Options:
+ *   --config=<file>   Path to config file (default: domain-docs.php)
+ *   --output=<file>   Output file path (default: DOMAIN.md)
+ *   --format=<type>   Output format: full, events, er, state (default: full)
+ *   --help            Show this help message
+ */
+
+// Find autoloader - prefer Composer's provided path
+$autoloaded = false;
+
+if (isset($GLOBALS['_composer_autoload_path'])) {
+    require_once $GLOBALS['_composer_autoload_path'];
+    $autoloaded = true;
+} else {
+    $autoloadPaths = [
+        __DIR__ . '/../vendor/autoload.php',           // Package standalone
+        __DIR__ . '/../../../vendor/autoload.php',     // In packages/ directory
+        __DIR__ . '/../../../../vendor/autoload.php',  // When required by plugin
+        getcwd() . '/vendor/autoload.php',             // Current working directory
+    ];
+
+    foreach ($autoloadPaths as $autoloadPath) {
+        if (file_exists($autoloadPath)) {
+            require_once $autoloadPath;
+            $autoloaded = true;
+            break;
+        }
+    }
+}
+
+if (!$autoloaded) {
+    fwrite(STDERR, "Error: Could not find autoloader. Run 'composer install' first.\n");
+    exit(1);
+}
+
+use Tangible\DomainDocs\FlowDocGenerator;
+
+// Parse arguments
+$options = getopt('h', ['config:', 'output:', 'format:', 'help']);
+
+if (isset($options['h']) || isset($options['help'])) {
+    echo <<<HELP
+Domain Documentation Generator
+
+Generates Mermaid diagrams and documentation from your DDD domain model.
+
+Usage:
+  ./vendor/bin/generate-docs [options]
+
+Options:
+  --config=<file>   Path to config file that returns entity/event classes
+                    (default: domain-docs.php in current directory)
+  --output=<file>   Output file path (default: DOMAIN.md)
+  --format=<type>   Output format: full, events, er, state (default: full)
+  --help, -h        Show this help message
+
+Config File Format:
+  Your config file should return an array with 'entities' and 'events' keys:
+
+  <?php
+  return [
+      'title' => 'My Domain Documentation',
+      'entities' => [
+          MyEntity::class,
+          AnotherEntity::class,
+      ],
+      'events' => [
+          MyEvent::class,
+          AnotherEvent::class,
+      ],
+  ];
+
+HELP;
+    exit(0);
+}
+
+$configFile = $options['config'] ?? getcwd() . '/domain-docs.php';
+$outputFile = $options['output'] ?? getcwd() . '/DOMAIN.md';
+$format = $options['format'] ?? 'full';
+
+// Load config
+if (!file_exists($configFile)) {
+    fwrite(STDERR, "Error: Config file not found: {$configFile}\n");
+    fwrite(STDERR, "Create a domain-docs.php file or specify --config=<path>\n");
+    exit(1);
+}
+
+$config = require $configFile;
+
+if (!is_array($config)) {
+    fwrite(STDERR, "Error: Config file must return an array\n");
+    exit(1);
+}
+
+$entities = $config['entities'] ?? [];
+$events = $config['events'] ?? [];
+$title = $config['title'] ?? 'Domain Model Documentation';
+
+if (empty($entities)) {
+    fwrite(STDERR, "Warning: No entities configured\n");
+}
+
+if (empty($events)) {
+    fwrite(STDERR, "Warning: No events configured\n");
+}
+
+// Generate documentation
+$generator = new FlowDocGenerator();
+$generator->add_entities($entities);
+$generator->add_events($events);
+
+$output = match ($format) {
+    'full' => $generator->generate_full_documentation($title),
+    'events' => $generator->generate_event_flow(),
+    'er' => $generator->generate_er_diagram(),
+    'state' => $generator->generate_state_diagram(),
+    default => throw new InvalidArgumentException("Unknown format: {$format}"),
+};
+
+// Write output
+if ($outputFile === '-') {
+    echo $output;
+} else {
+    file_put_contents($outputFile, $output);
+    echo "Documentation generated: {$outputFile}\n";
+}
+
+exit(0);
