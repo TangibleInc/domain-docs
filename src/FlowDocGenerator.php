@@ -10,8 +10,7 @@ namespace Tangible\DomainDocs;
  * Coordinates the DomainAnalyzer and MermaidGenerator to produce
  * comprehensive Mermaid documentation for a domain model.
  */
-final class FlowDocGenerator
-{
+final class FlowDocGenerator {
     private DomainAnalyzer $analyzer;
     private MermaidGenerator $mermaid;
 
@@ -28,8 +27,7 @@ final class FlowDocGenerator
      *
      * @param array<string> $entity_classes
      */
-    public function add_entities(array $entity_classes): self
-    {
+    public function add_entities(array $entity_classes): self {
         $this->analyzer->add_entities($entity_classes);
 
         return $this;
@@ -40,8 +38,7 @@ final class FlowDocGenerator
      *
      * @param array<string> $event_classes
      */
-    public function add_events(array $event_classes): self
-    {
+    public function add_events(array $event_classes): self {
         $this->analyzer->add_events($event_classes);
 
         return $this;
@@ -50,8 +47,7 @@ final class FlowDocGenerator
     /**
      * Generate all documentation as a single markdown document.
      */
-    public function generate_full_documentation(string $title = 'Domain Model Documentation'): string
-    {
+    public function generate_full_documentation(string $title = 'Domain Model Documentation'): string {
         // Ensure analysis is run with all entities and events registered
         $this->analyzer->analyze();
         $sections = [];
@@ -137,8 +133,7 @@ final class FlowDocGenerator
     /**
      * Generate only the event flow diagram.
      */
-    public function generate_event_flow(): string
-    {
+    public function generate_event_flow(): string {
         $this->analyzer->analyze();
 
         return $this->mermaid->generate_event_flow_diagram(
@@ -149,8 +144,7 @@ final class FlowDocGenerator
     /**
      * Generate only the ER diagram.
      */
-    public function generate_er_diagram(): string
-    {
+    public function generate_er_diagram(): string {
         $this->analyzer->analyze();
 
         return $this->mermaid->generate_er_diagram(
@@ -162,8 +156,7 @@ final class FlowDocGenerator
     /**
      * Generate only the state diagram.
      */
-    public function generate_state_diagram(): string
-    {
+    public function generate_state_diagram(): string {
         $this->analyzer->analyze();
 
         return $this->mermaid->generate_state_diagram(
@@ -174,8 +167,7 @@ final class FlowDocGenerator
     /**
      * Generate a markdown table of all events and their properties.
      */
-    public function generate_event_reference(): string
-    {
+    public function generate_event_reference(): string {
         $events = $this->analyzer->get_events();
         if (empty($events)) {
             return '_No events registered._';
@@ -221,8 +213,7 @@ final class FlowDocGenerator
     /**
      * Get analyzer for advanced access.
      */
-    public function get_analyzer(): DomainAnalyzer
-    {
+    public function get_analyzer(): DomainAnalyzer {
         return $this->analyzer;
     }
 
@@ -231,8 +222,7 @@ final class FlowDocGenerator
      *
      * @return array<string>
      */
-    private function get_aggregate_classes(): array
-    {
+    private function get_aggregate_classes(): array {
         $aggregates = [];
         foreach ($this->analyzer->get_entities() as $class_name => $reflection) {
             if ($this->analyzer->is_aggregate($class_name)) {

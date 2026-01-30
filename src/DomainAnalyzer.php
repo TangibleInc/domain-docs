@@ -11,8 +11,7 @@ namespace Tangible\DomainDocs;
  * - Relationships between entities
  * - State transitions
  */
-final class DomainAnalyzer
-{
+final class DomainAnalyzer {
     /** @var array<string, \ReflectionClass> */
     private array $entities = [];
 
@@ -39,8 +38,7 @@ final class DomainAnalyzer
      * Register an entity class for analysis.
      * Note: Call analyze() after adding all entities and events.
      */
-    public function add_entity(string $class_name): self
-    {
+    public function add_entity(string $class_name): self {
         if (!class_exists($class_name)) {
             throw new \InvalidArgumentException("Class {$class_name} does not exist");
         }
@@ -53,8 +51,7 @@ final class DomainAnalyzer
     /**
      * Register an event class for analysis.
      */
-    public function add_event(string $class_name): self
-    {
+    public function add_event(string $class_name): self {
         if (!class_exists($class_name)) {
             throw new \InvalidArgumentException("Class {$class_name} does not exist");
         }
@@ -69,8 +66,7 @@ final class DomainAnalyzer
      *
      * @param array<string> $class_names
      */
-    public function add_entities(array $class_names): self
-    {
+    public function add_entities(array $class_names): self {
         foreach ($class_names as $class_name) {
             $this->add_entity($class_name);
         }
@@ -83,8 +79,7 @@ final class DomainAnalyzer
      *
      * @param array<string> $class_names
      */
-    public function add_events(array $class_names): self
-    {
+    public function add_events(array $class_names): self {
         foreach ($class_names as $class_name) {
             $this->add_event($class_name);
         }
@@ -96,8 +91,7 @@ final class DomainAnalyzer
      * Analyze all registered entities and events.
      * Call this after adding all entities and events.
      */
-    public function analyze(): self
-    {
+    public function analyze(): self {
         // Clear previous analysis
         $this->event_flows = [];
         $this->relationships = [];
@@ -114,8 +108,7 @@ final class DomainAnalyzer
     /**
      * Analyze an entity class to extract relationships and event emissions.
      */
-    private function analyze_entity(\ReflectionClass $reflection): void
-    {
+    private function analyze_entity(\ReflectionClass $reflection): void {
         $this->extract_relationships($reflection);
         $this->extract_event_emissions($reflection);
         $this->extract_state_machine($reflection);
@@ -124,8 +117,7 @@ final class DomainAnalyzer
     /**
      * Extract relationships from entity properties.
      */
-    private function extract_relationships(\ReflectionClass $reflection): void
-    {
+    private function extract_relationships(\ReflectionClass $reflection): void {
         $entity_name = $reflection->getShortName();
 
         foreach ($reflection->getProperties() as $property) {
@@ -171,8 +163,7 @@ final class DomainAnalyzer
     /**
      * Extract event emissions by analyzing method bodies.
      */
-    private function extract_event_emissions(\ReflectionClass $reflection): void
-    {
+    private function extract_event_emissions(\ReflectionClass $reflection): void {
         $entity_name = $reflection->getShortName();
 
         foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
@@ -202,8 +193,7 @@ final class DomainAnalyzer
     /**
      * Extract state machine from boolean state properties and their transitions.
      */
-    private function extract_state_machine(\ReflectionClass $reflection): void
-    {
+    private function extract_state_machine(\ReflectionClass $reflection): void {
         $entity_name = $reflection->getShortName();
 
         // Look for is_* properties that indicate state
@@ -253,8 +243,7 @@ final class DomainAnalyzer
     /**
      * Get the source code of a method.
      */
-    private function get_method_source(\ReflectionMethod $method): ?string
-    {
+    private function get_method_source(\ReflectionMethod $method): ?string {
         $filename = $method->getFileName();
         if ($filename === false) {
             return null;
@@ -278,8 +267,7 @@ final class DomainAnalyzer
     /**
      * Get short class name from fully qualified name.
      */
-    private function get_short_class_name(string $class_name): string
-    {
+    private function get_short_class_name(string $class_name): string {
         $parts = explode('\\', $class_name);
 
         return end($parts);
@@ -290,8 +278,7 @@ final class DomainAnalyzer
      *
      * @return array<array{emitter: string, method: string, event: string}>
      */
-    public function get_event_flows(): array
-    {
+    public function get_event_flows(): array {
         return $this->event_flows;
     }
 
@@ -300,8 +287,7 @@ final class DomainAnalyzer
      *
      * @return array<array{from: string, to: string, type: string, property: string}>
      */
-    public function get_relationships(): array
-    {
+    public function get_relationships(): array {
         return $this->relationships;
     }
 
@@ -310,8 +296,7 @@ final class DomainAnalyzer
      *
      * @return array<string, array{entity: string, states: array<string>, transitions: array<array{from: string, to: string, trigger: string}>}>
      */
-    public function get_state_machines(): array
-    {
+    public function get_state_machines(): array {
         return $this->state_machines;
     }
 
@@ -320,8 +305,7 @@ final class DomainAnalyzer
      *
      * @return array<string, \ReflectionClass>
      */
-    public function get_entities(): array
-    {
+    public function get_entities(): array {
         return $this->entities;
     }
 
@@ -330,16 +314,14 @@ final class DomainAnalyzer
      *
      * @return array<string, \ReflectionClass>
      */
-    public function get_events(): array
-    {
+    public function get_events(): array {
         return $this->events;
     }
 
     /**
      * Check if an entity is an aggregate root.
      */
-    public function is_aggregate(string $class_name): bool
-    {
+    public function is_aggregate(string $class_name): bool {
         if (!isset($this->entities[$class_name])) {
             return false;
         }

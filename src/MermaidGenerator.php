@@ -7,15 +7,13 @@ namespace Tangible\DomainDocs;
 /**
  * Generates Mermaid diagram syntax from analyzed domain data.
  */
-final class MermaidGenerator
-{
+final class MermaidGenerator {
     /**
      * Generate an event flow diagram showing which methods emit which events.
      *
      * @param array<array{emitter: string, method: string, event: string}> $event_flows
      */
-    public function generate_event_flow_diagram(array $event_flows, string $title = 'Domain Event Flows'): string
-    {
+    public function generate_event_flow_diagram(array $event_flows, string $title = 'Domain Event Flows'): string {
         if (empty($event_flows)) {
             return "```mermaid\nflowchart LR\n    NoEvents[No event flows detected]\n```";
         }
@@ -73,8 +71,7 @@ final class MermaidGenerator
      * @param array<string, \ReflectionClass> $entities
      * @param array<array{from: string, to: string, type: string, property: string}> $relationships
      */
-    public function generate_er_diagram(array $entities, array $relationships, string $title = 'Entity Relationships'): string
-    {
+    public function generate_er_diagram(array $entities, array $relationships, string $title = 'Entity Relationships'): string {
         $lines = [
             '```mermaid',
             'erDiagram',
@@ -142,8 +139,7 @@ final class MermaidGenerator
      *
      * @param array<string, array{entity: string, states: array<string>, transitions: array<array{from: string, to: string, trigger: string}>}> $state_machines
      */
-    public function generate_state_diagram(array $state_machines, string $title = 'State Transitions'): string
-    {
+    public function generate_state_diagram(array $state_machines, string $title = 'State Transitions'): string {
         if (empty($state_machines)) {
             return "```mermaid\nstateDiagram-v2\n    [*] --> NoStates: No state machines detected\n```";
         }
@@ -187,8 +183,7 @@ final class MermaidGenerator
      *
      * @param array<array{emitter: string, method: string, event: string}> $event_flows
      */
-    public function generate_sequence_diagram(array $event_flows, string $title = 'Domain Event Sequence'): string
-    {
+    public function generate_sequence_diagram(array $event_flows, string $title = 'Domain Event Sequence'): string {
         if (empty($event_flows)) {
             return "```mermaid\nsequenceDiagram\n    Note over System: No event flows detected\n```";
         }
@@ -281,8 +276,7 @@ final class MermaidGenerator
     /**
      * Sanitize a string to be a valid Mermaid ID.
      */
-    private function sanitize_id(string $id): string
-    {
+    private function sanitize_id(string $id): string {
         return preg_replace('/[^a-zA-Z0-9_]/', '_', $id) ?? $id;
     }
 }
